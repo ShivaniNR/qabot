@@ -1,0 +1,20 @@
+# Environment & secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Runtime generated
+.qabot/
+qabot-report/
+
+# Personal notes & logs
+docs.md
+test_results/
+
+# IDE
+.vscode/
+.idea/
+CLAUDE.md

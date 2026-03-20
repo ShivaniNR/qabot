@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>qabot Report — {{ url }}</title>
+<style>
+	:root {
+		--bg: #0f1117;
+		--surface: #1a1d27;
+		--border: #2a2d37;
+		--text: #e1e4eb;
+		--text-muted: #8b8fa3;
+		--green: #34d399;
+		--green-bg: #0d3326;
+		--red: #f87171;
+		--red-bg: #3b1c1c;
+		--yellow: #fbbf24;
+		--yellow-bg: #3b2f0e;
+		--blue: #60a5fa;
+	}
+	* { margin: 0; padding: 0; box-sizing: border-box; }
+	body {
+		font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+		background: var(--bg);
+		color: var(--text);
+		line-height: 1.6;
+		padding: 2rem;
+	}
+	.container { max-width: 960px; margin: 0 auto; }
+
+	/* Header */
+	.header {
+		border-bottom: 1px solid var(--border);
+		padding-bottom: 1.5rem;
+		margin-bottom: 2rem;
+	}
+	.header h1 {
+		font-size: 1.5rem;
+		font-weight: 600;
+		margin-bottom: 0.25rem;
+	}
+	.header .url {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+	}
+
+	/* Summary bar */
+	.summary {
+		display: flex;
+		gap: 1rem;
+		margin-bottom: 2rem;
+		flex-wrap: wrap;
+	}
+	.summary-card {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		padding: 1rem 1.5rem;
+		flex: 1;
+		min-width: 140px;
+	}
+	.summary-card .number {
+		font-size: 2rem;
+		font-weight: 700;
+	}
+	.summary-card .label {
+		color: var(--text-muted);
+		font-size: 0.85rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+	.summary-card.passed .number { color: var(--green); }
+	.summary-card.failed .number { color: var(--red); }
+	.summary-card.findings .number { color: var(--yellow); }
+
+	/* Section */
+	.section {
+		margin-bottom: 2.5rem;
+	}
+	.section h2 {
+		font-size: 1.15rem;
+		font-weight: 600;
+		margin-bottom: 1rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	/* Test results */
+	.test-card {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		margin-bottom: 0.75rem;
+		overflow: hidden;
+	}
+	.test-header {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.85rem 1.25rem;
+		cursor: pointer;
+		user-select: none;
+	}
+	.test-header:hover { background: rgba(255,255,255,0.03); }
+	.badge {
+		display: inline-block;
+		padding: 0.15rem 0.6rem;
+		border-radius: 4px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+	.badge.pass { background: var(--green-bg); color: var(--green); }
+	.badge.fail { background: var(--red-bg); color: var(--red); }
+	.badge.critical { background: var(--red-bg); color: var(--red); }
+	.badge.major { background: var(--yellow-bg); color: var(--yellow); }
+	.badge.minor { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
+	.test-name { flex: 1; font-weight: 500; }
+	.chevron {
+		color: var(--text-muted);
+		transition: transform 0.2s;
+		font-size: 0.8rem;
+	}
+	.test-card.open .chevron { transform: rotate(90deg); }
+
+	/* Expandable detail */
+	.test-detail {
+		display: none;
+		padding: 0 1.25rem 1.25rem;
+		border-top: 1px solid var(--border);
+	}
+	.test-card.open .test-detail { display: block; }
+
+	.detail-row {
+		margin-top: 0.75rem;
+	}
+	.detail-label {
+		color: var(--text-muted);
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		margin-bottom: 0.25rem;
+	}
+	.detail-value {
+		font-size: 0.9rem;
+	}
+
+	/* Steps timeline */
+	.steps {
+		margin-top: 0.75rem;
+	}
+	.step {
+		display: flex;
+		gap: 0.75rem;
+		padding: 0.5rem 0;
+		border-bottom: 1px solid var(--border);
+		font-size: 0.85rem;
+	}
+	.step:last-child { border-bottom: none; }
+	.step-num {
+		color: var(--text-muted);
+		min-width: 1.5rem;
+		text-align: right;
+	}
+	.step-action { color: var(--blue); }
+	.step-obs { color: var(--text-muted); }
+
+	/* Reproduction steps */
+	.repro {
+		margin-top: 0.5rem;
+		padding: 0.75rem 1rem;
+		background: rgba(0,0,0,0.3);
+		border-radius: 6px;
+		font-size: 0.85rem;
+		font-family: 'Cascadia Code', 'Fira Code', monospace;
+	}
+	.repro li {
+		list-style: none;
+		padding: 0.15rem 0;
+	}
+
+	/* Finding cards */
+	.finding-card {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		margin-bottom: 0.75rem;
+		overflow: hidden;
+	}
+	.finding-header {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.85rem 1.25rem;
+		cursor: pointer;
+		user-select: none;
+	}
+	.finding-header:hover { background: rgba(255,255,255,0.03); }
+	.finding-title { flex: 1; font-weight: 500; }
+	.finding-detail {
+		display: none;
+		padding: 0 1.25rem 1.25rem;
+		border-top: 1px solid var(--border);
+	}
+	.finding-card.open .finding-detail { display: block; }
+	.finding-card.open .chevron { transform: rotate(90deg); }
+	.finding-desc {
+		margin-top: 0.75rem;
+		font-size: 0.9rem;
+		color: var(--text);
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+
+	/* Sitemap */
+	.sitemap-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+		gap: 0.5rem;
+	}
+	.sitemap-item {
+		background: rgba(0,0,0,0.3);
+		padding: 0.4rem 0.75rem;
+		border-radius: 4px;
+		font-size: 0.85rem;
+		font-family: monospace;
+	}
+
+	/* Footer */
+	.footer {
+		margin-top: 3rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+		color: var(--text-muted);
+		font-size: 0.8rem;
+		text-align: center;
+	}
+
+	/* No results */
+	.empty {
+		color: var(--text-muted);
+		font-style: italic;
+		padding: 1rem;
+	}
+</style>
+</head>
+<body>
+<div class="container">
+
+	<div class="header">
+		<h1>qabot Report</h1>
+		<div class="url">{{ url }}</div>
+	</div>
+
+	<!-- Summary -->
+	<div class="summary">
+		<div class="summary-card passed">
+			<div class="number">{{ passed }}</div>
+			<div class="label">Passed</div>
+		</div>
+		<div class="summary-card failed">
+			<div class="number">{{ failed }}</div>
+			<div class="label">Failed</div>
+		</div>
+		<div class="summary-card findings">
+			<div class="number">{{ adversarial_count }}</div>
+			<div class="label">Adversarial Bugs</div>
+		</div>
+	</div>
+
+	<!-- Directed Tests -->
+	{% if directed_results %}
+	<div class="section">
+		<h2>Directed Tests</h2>
+		{% for test in directed_results %}
+		<div class="test-card" onclick="this.classList.toggle('open')">
+			<div class="test-header">
+				<span class="badge {{ test.verdict.value }}">{{ test.verdict.value }}</span>
+				{% if test.severity %}
+				<span class="badge {{ test.severity.value }}">{{ test.severity.value }}</span>
+				{% endif %}
+				<span class="test-name">{{ test.name }}</span>
+				<span class="chevron">▶</span>
+			</div>
+			<div class="test-detail">
+				<div class="detail-row">
+					<div class="detail-label">Test Flow</div>
+					<div class="detail-value">{{ test.flow }}</div>
+				</div>
+
+				{% if test.steps %}
+				<div class="detail-row">
+					<div class="detail-label">Steps</div>
+					<div class="steps">
+						{% for step in test.steps %}
+						<div class="step">
+							<span class="step-num">{{ loop.index }}</span>
+							<span>
+								<span class="step-action">{{ step.action }}</span>
+								{% if step.observation %}
+								<br><span class="step-obs">→ {{ step.observation }}</span>
+								{% endif %}
+							</span>
+						</div>
+						{% endfor %}
+					</div>
+				</div>
+				{% endif %}
+
+				{% if test.expected %}
+				<div class="detail-row">
+					<div class="detail-label">Expected</div>
+					<div class="detail-value">{{ test.expected }}</div>
+				</div>
+				{% endif %}
+
+				{% if test.actual %}
+				<div class="detail-row">
+					<div class="detail-label">Actual</div>
+					<div class="detail-value">{{ test.actual }}</div>
+				</div>
+				{% endif %}
+
+				{% if test.reproduction %}
+				<div class="detail-row">
+					<div class="detail-label">Reproduction</div>
+					<ul class="repro">
+						{% for step in test.reproduction %}
+						<li>{{ step }}</li>
+						{% endfor %}
+					</ul>
+				</div>
+				{% endif %}
+			</div>
+		</div>
+		{% endfor %}
+	</div>
+	{% endif %}
+
+	<!-- Adversarial Findings -->
+	{% if adversarial_findings %}
+	<div class="section">
+		<h2>Adversarial Findings</h2>
+		{% for finding in adversarial_findings %}
+		<div class="finding-card" onclick="this.classList.toggle('open')">
+			<div class="finding-header">
+				<span class="badge {{ finding.severity.value }}">{{ finding.severity.value }}</span>
+				<span class="finding-title">{{ finding.title }}</span>
+				<span class="chevron">▶</span>
+			</div>
+			<div class="finding-detail">
+				{% if finding.description %}
+				<div class="finding-desc">{{ finding.description }}</div>
+				{% endif %}
+
+				{% if finding.reproduction %}
+				<div class="detail-row">
+					<div class="detail-label">Reproduction</div>
+					<ul class="repro">
+						{% for step in finding.reproduction %}
+						<li>{{ step }}</li>
+						{% endfor %}
+					</ul>
+				</div>
+				{% endif %}
+			</div>
+		</div>
+		{% endfor %}
+	</div>
+	{% endif %}
+
+	<!-- Sitemap -->
+	{% if sitemap %}
+	<div class="section">
+		<h2>Discovered Routes</h2>
+		{% if sitemap.routes %}
+		<div class="sitemap-grid">
+			{% for route in sitemap.routes %}
+			<div class="sitemap-item">{{ route }}</div>
+			{% endfor %}
+		</div>
+		{% else %}
+		<div class="empty">No routes discovered.</div>
+		{% endif %}
+	</div>
+	{% endif %}
+
+	{% if not directed_results and not adversarial_findings %}
+	<div class="empty">No tests were run.</div>
+	{% endif %}
+
+	<div class="footer">
+		Generated by qabot • Powered by browser-use
+	</div>
+
+</div>
+</body>
+</html>

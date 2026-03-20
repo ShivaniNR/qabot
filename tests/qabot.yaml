@@ -1,0 +1,24 @@
+url: http://127.0.0.1:8000
+description: "E-commerce app with products, cart, checkout, signup, and login"
+
+tests:
+  - name: "Signup with valid data"
+    flow: "Go to /signup, enter name 'Alice', email 'alice@test.com', password 'pass123', click Sign Up, verify welcome message"
+
+  - name: "Empty signup submission"
+    flow: "Go to /signup, click Sign Up without filling any fields, verify that validation errors appear"
+
+  - name: "Add product to cart"
+    flow: "Go to /products, add Wireless Headphones with quantity 1, verify cart shows the item with correct price $49.99"
+
+  - name: "Checkout with empty cart"
+    flow: "Go to /checkout directly without adding items, verify it shows an error or redirects to cart"
+
+adversarial:
+  enabled: true
+  focus: ["forms", "cart", "checkout"]
+  max_steps: 20
+
+discovery:
+  cache: true
+  max_age: "1h"

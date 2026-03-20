@@ -1,0 +1,33 @@
+[project]
+name = "qabot"
+version = "0.1.0"
+description = "Adversarial QA agent for web apps — powered by browser-use"
+requires-python = ">=3.11,<4.0"
+dependencies = [
+	"browser-use",
+	"click",
+	"pydantic",
+	"pyyaml",
+	"jinja2",
+]
+
+[project.scripts]
+qabot = "qabot.cli:main"
+
+[dependency-groups]
+dev = [
+	"fastapi",
+	"uvicorn",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 120
+fix = true
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "tab"
